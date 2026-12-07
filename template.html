@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Skills and Talent Repository Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--ac:#2b6cb0;--tr:#e6e9ee}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--tx:#e8eaed;--mu:#9aa3b0;--ac:#63a4e8;--tr:#2c323c}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:20px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}.muted{color:var(--mu)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+select{padding:6px 8px;border-radius:6px;border:1px solid var(--tr);background:var(--card);color:var(--tx)}
+.kpis,.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:12px}
+.card{background:var(--card);border-radius:10px;padding:14px;border:1px solid var(--tr)}
+.kpi b{display:block;font-size:24px}.card h2{font-size:14px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:42% 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.lbl{overflow-wrap:anywhere}.track{background:var(--tr);height:10px;border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--ac)}
+</style></head><body>
+<h1>Student Skills and Talent Repository</h1>
+<div class="muted">Survey dashboard · <span id="n"></span></div>
+<div class="filters"><select id="fp"></select><select id="fy"></select></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<div class="card"><h2>Respondents by program</h2><div id="program"></div></div>
+<div class="card"><h2>Respondents by year level</h2><div id="year"></div></div>
+<div class="card"><h2>Skills students have</h2><div id="skills"></div></div>
+<div class="card"><h2>Areas of interest</h2><div id="interests"></div></div>
+<div class="card"><h2>Average self-rating (1 to 5)</h2><div id="ratings"></div></div>
+<div class="card"><h2>Trainings attended</h2><div id="trainings"></div></div>
+<div class="card"><h2>Training topics attended</h2><div id="topics"></div></div>
+<div class="card"><h2>Activities joined</h2><div id="activities"></div></div>
+<div class="card"><h2>Workshops students want</h2><div id="wanted"></div></div>
+</div>
+<script>
+const D=__DATA__;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tally=(rs,k)=>{const m={};rs.forEach(r=>[].concat(r[k]).forEach(v=>{if(v)m[v]=(m[v]||0)+1}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function bars(id,items,max,fmt){$('#'+id).innerHTML=items.map(([k,v])=>`<div class="row"><span class="lbl">${esc(k)}</span><div class="track"><i style="width:${max?v/max*100:0}%"></i></div><b>${fmt(v)}</b></div>`).join('')||'<p class="muted">No data</p>'}
+const uniq=k=>[...new Set(D.map(r=>r[k]))].sort();
+function fill(id,label,vals){$(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('')}
+fill('#fp','All programs',uniq('program'));fill('#fy','All year levels',uniq('year'));
+function render(){
+ const p=$('#fp').value,y=$('#fy').value,rs=D.filter(r=>(!p||r.program===p)&&(!y||r.year===y)),n=rs.length;
+ $('#n').textContent=n+' of '+D.length+' responses';
+ const pct=v=>`${v} (${n?Math.round(v/n*100):0}%)`, top=k=>(tally(rs,k)[0]||['n/a'])[0];
+ const avgs=['Technical','Communication','Leadership','Creative'].map(k=>{const a=rs.map(r=>r.ratings[k]).filter(v=>v!=null);return[k,a.length?a.reduce((s,v)=>s+v,0)/a.length:0]});
+ const zero=rs.filter(r=>r.trainings==='0').length;
+ $('#kpis').innerHTML=[['Responses',n],['No trainings attended',n?Math.round(zero/n*100)+'%':'n/a'],['Top skill',top('skills')],['Top interest',top('interests')],['Most wanted workshop',top('wanted')]].map(([a,b])=>`<div class="card kpi"><span class="muted">${a}</span><b style="font-size:${String(b).length>12?15:24}px">${esc(b)}</b></div>`).join('');
+ bars('program',tally(rs,'program'),n,pct);bars('year',tally(rs,'year'),n,pct);
+ bars('skills',tally(rs,'skills'),n,pct);bars('interests',tally(rs,'interests'),n,pct);
+ bars('ratings',avgs,5,v=>v.toFixed(2));
+ bars('trainings',tally(rs,'trainings').sort((a,b)=>parseInt(a[0])-parseInt(b[0])),n,pct);
+ bars('topics',tally(rs,'topics'),n,pct);bars('activities',tally(rs,'activities'),n,pct);bars('wanted',tally(rs,'wanted'),n,pct);
+}
+$('#fp').onchange=$('#fy').onchange=render;render();
+</script></body></html>
