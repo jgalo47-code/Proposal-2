@@ -10,8 +10,20 @@ student-talent-dashboard/
 ├── build_dashboard.py    # reads data/survey.xlsx and regenerates index.html
 ├── template.html         # dashboard layout and charts
 ├── data/survey.xlsx      # raw survey export
+├── docs/
+│   ├── dashboard-guide.md      # how to read and change the dashboard
+│   ├── data-dictionary.md      # every survey column and how it is processed
+│   ├── github-upload-guide.md  # step-by-step upload and GitHub Pages
+│   └── data-privacy.md         # privacy notes before sharing
 └── README.md
 ```
+
+## Documentation
+
+- [Dashboard guide](docs/dashboard-guide.md)
+- [Data dictionary](docs/data-dictionary.md)
+- [GitHub upload guide](docs/github-upload-guide.md)
+- [Data and privacy notes](docs/data-privacy.md)
 
 ## View it locally
 
